@@ -1,0 +1,14 @@
+node_modules
+**/node_modules
+**/dist
+**/bin
+**/obj
+.pnpm-store
+.nuget-cache
+.angular
+.git
+*.db
+*.db-shm
+*.db-wal
+.turbo
+.docker

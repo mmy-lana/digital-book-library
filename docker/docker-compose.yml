@@ -1,0 +1,27 @@
+services:
+  backend:
+    build:
+      context: ..
+      dockerfile: docker/backend.Dockerfile
+    ports:
+      - "8106:8106"
+    environment:
+      ConnectionStrings__Library: "Data Source=/data/library.db;Cache=Shared"
+    volumes:
+      - library-db:/data
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ..
+      dockerfile: docker/frontend.Dockerfile
+    ports:
+      - "5106:5106"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+# No database service: SQLite is embedded in the backend, file volume-mounted.
+volumes:
+  library-db:

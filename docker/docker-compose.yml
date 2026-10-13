@@ -6,7 +6,10 @@ services:
     ports:
       - "8106:8106"
     environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      SEED_DEMO: ${SEED_DEMO:-true}
       ConnectionStrings__Library: "Data Source=/data/library.db;Cache=Shared"
+      Jwt__Key: ${JWT__KEY:-dev-only-digital-book-library-signing-key-0123456789abcdef}
     volumes:
       - library-db:/data
     restart: unless-stopped

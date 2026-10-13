@@ -59,7 +59,15 @@ builder.Services.AddCors(options => options.AddPolicy("Frontend", policy => poli
     .AllowCredentials()));
 
 // ---- JWT ----
-var jwtKey = builder.Configuration["Jwt:Key"] ?? "dev-only-digital-book-library-signing-key-0123456789abcdef";
+// Fail-closed: the committed development signing key must never sign tokens
+// outside Development — it is public knowledge and would allow token forgery.
+var jwtKey = builder.Configuration["Jwt:Key"]
+    ?? throw new InvalidOperationException("Jwt:Key is not configured (set Jwt__Key)");
+if (!builder.Environment.IsDevelopment() &&
+    string.Equals(jwtKey, "dev-only-digital-book-library-signing-key-0123456789abcdef", StringComparison.Ordinal))
+    throw new InvalidOperationException("Jwt:Key is the committed development key; set Jwt__Key to a production secret");
+if (Encoding.UTF8.GetByteCount(jwtKey) < 32)
+    throw new InvalidOperationException("Jwt:Key must be at least 32 bytes");
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
@@ -117,10 +125,14 @@ builder.Services.AddSwaggerGen(options =>
 var app = builder.Build();
 
 // ---- DB init + seed ----
+// Seeded accounts use documented dev credentials, so seeding is confined to
+// Development (or an explicit SEED_DEMO=true) — never a production pathway.
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<LibraryDbContext>();
-    DbInitializer.Initialize(db);
+    var seedDemo = builder.Environment.IsDevelopment()
+        || string.Equals(Environment.GetEnvironmentVariable("SEED_DEMO"), "true", StringComparison.OrdinalIgnoreCase);
+    DbInitializer.Initialize(db, seedDemo);
 }
 
 app.UseMiddleware<RequestLoggingMiddleware>();

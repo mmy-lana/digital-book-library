@@ -16,10 +16,19 @@ public interface IAuthService
 
 public sealed class AuthService(IUserRepository users, ITokenService tokens, IHttpContextAccessor http) : IAuthService
 {
+    // Precomputed hash used to equalize timing when the account is unknown
+    // (prevents account enumeration via response-time side channels).
+    private static readonly string TimingDummyHash = DbInitializer.HashPassword("timing-equalizer-dummy");
+
     public async Task<AuthResponseDto> LoginAsync(LoginRequestDto request, CancellationToken ct)
     {
         var user = await users.GetByEmailAsync(request.Email, ct);
-        if (user is null || !DbInitializer.VerifyPassword(request.Password, user.PasswordHash))
+        if (user is null)
+        {
+            _ = DbInitializer.VerifyPassword(request.Password, TimingDummyHash);
+            throw new UnauthorizedAppException("Invalid email or password.");
+        }
+        if (!DbInitializer.VerifyPassword(request.Password, user.PasswordHash))
             throw new UnauthorizedAppException("Invalid email or password.");
         return BuildResponse(user);
     }

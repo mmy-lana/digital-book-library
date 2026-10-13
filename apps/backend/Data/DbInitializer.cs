@@ -12,7 +12,7 @@ namespace DigitalBookLibrary.Api.Data;
 //   reader@library.test / Reader#Library2026 (Reader)
 public static class DbInitializer
 {
-    public static void Initialize(LibraryDbContext db)
+    public static void Initialize(LibraryDbContext db, bool seedDemo = true)
     {
         db.Database.OpenConnection();
         var conn = db.Database.GetDbConnection();
@@ -29,6 +29,7 @@ public static class DbInitializer
             cmd.ExecuteNonQuery();
         }
 
+        if (!seedDemo) return;
         if (db.Users.Any()) return;
 
         Seed(db);

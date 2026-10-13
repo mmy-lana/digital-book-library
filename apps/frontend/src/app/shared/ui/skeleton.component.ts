@@ -12,7 +12,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
       <div class="rect shimmer rounded-control bg-paper-sunken" aria-hidden="true"></div>
     } @else {
       <div class="flex flex-col gap-2" aria-hidden="true">
-        @for (i of lines(); track i) {
+        @for (i of lineIndexes(); track i) {
           <div class="text shimmer h-3 rounded-pill bg-paper-sunken" [style.width.%]="i % 2 === 0 ? 100 : 70"></div>
         }
       </div>
@@ -37,5 +37,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 export class SkeletonComponent {
   shape = input<'text' | 'rect' | 'cover'>('text');
   lines = input(1);
-  linesArr = () => Array.from({ length: this.lines() }, (_, i) => i);
+  lineIndexes(): number[] {
+    return Array.from({ length: this.lines() }, (_, i) => i);
+  }
 }

@@ -23,5 +23,6 @@
       "lmdb",
       "msgpackr-extract"
     ]
-  }
+  },
+  "packageManager": "pnpm@11.22.0"
 }

@@ -26,8 +26,8 @@ import { CoverComponent } from './cover.component';
           </p>
           <div class="mt-2 flex items-center gap-2">
             <ui-status-badge [status]="book().status" />
-            @if (book().averageRating) {
-              <ui-rating-stars [value]="book().averageRating" size="sm" />
+            @if (book().averageRating; as rating) {
+              <ui-rating-stars [value]="rating" size="sm" />
               <span class="text-xs text-ink-faint">({{ book().reviewCount }})</span>
             }
           </div>

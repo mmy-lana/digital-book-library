@@ -7,7 +7,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (interactive()) {
-      <div class="flex" role="radiogroup" [attr.aria-label]="ariaLabel()">
+      <div class="flex" role="radiogroup" [attr.aria-label]="ariaLabel">
         @for (star of stars(); track star.value) {
           <button
             type="button"

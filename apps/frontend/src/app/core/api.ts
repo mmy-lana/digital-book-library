@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable, map } from 'rxjs';
+import { Observable, firstValueFrom, map } from 'rxjs';
 import type { ApiError, ApiResponseEnvelope, EnvelopeMeta } from '@db/shared';
 
 /** Typed error thrown by the envelope interceptor; funnels to the global error handler. */
@@ -25,25 +25,25 @@ export class ApiRequestError extends Error implements ApiError {
 export class ApiClient {
   constructor(private http: HttpClient) {}
 
-  get<T>(url: string, params?: Record<string, string | number | boolean | undefined>): Observable<{ data: T; meta: EnvelopeMeta }> {
-    return this.http.request<ApiResponseEnvelope<T>>('GET', url, { params: clean(params), responseType: 'json' })
-      .pipe(map(res => unwrap(res)));
+  async get<T>(url: string, params?: Record<string, string | number | boolean | undefined>): Promise<{ data: T; meta: EnvelopeMeta }> {
+    return firstValueFrom(this.http.request<ApiResponseEnvelope<T>>('GET', url, { params: clean(params), responseType: 'json' })
+      .pipe(map(res => unwrap(res))));
   }
 
-  post<T>(url: string, body?: unknown): Observable<{ data: T; meta: EnvelopeMeta }> {
-    return this.http.post<ApiResponseEnvelope<T>>(url, body ?? {}).pipe(map(res => unwrap(res)));
+  async post<T>(url: string, body?: unknown): Promise<{ data: T; meta: EnvelopeMeta }> {
+    return firstValueFrom(this.http.post<ApiResponseEnvelope<T>>(url, body ?? {}).pipe(map(res => unwrap(res))));
   }
 
-  put<T>(url: string, body?: unknown): Observable<{ data: T; meta: EnvelopeMeta }> {
-    return this.http.put<ApiResponseEnvelope<T>>(url, body ?? {}).pipe(map(res => unwrap(res)));
+  async put<T>(url: string, body?: unknown): Promise<{ data: T; meta: EnvelopeMeta }> {
+    return firstValueFrom(this.http.put<ApiResponseEnvelope<T>>(url, body ?? {}).pipe(map(res => unwrap(res))));
   }
 
-  patch<T>(url: string, body?: unknown): Observable<{ data: T; meta: EnvelopeMeta }> {
-    return this.http.patch<ApiResponseEnvelope<T>>(url, body ?? {}).pipe(map(res => unwrap(res)));
+  async patch<T>(url: string, body?: unknown): Promise<{ data: T; meta: EnvelopeMeta }> {
+    return firstValueFrom(this.http.patch<ApiResponseEnvelope<T>>(url, body ?? {}).pipe(map(res => unwrap(res))));
   }
 
-  delete<T>(url: string): Observable<{ data: T; meta: EnvelopeMeta }> {
-    return this.http.delete<ApiResponseEnvelope<T>>(url).pipe(map(res => unwrap(res)));
+  async delete<T>(url: string): Promise<{ data: T; meta: EnvelopeMeta }> {
+    return firstValueFrom(this.http.delete<ApiResponseEnvelope<T>>(url).pipe(map(res => unwrap(res))));
   }
 }
 

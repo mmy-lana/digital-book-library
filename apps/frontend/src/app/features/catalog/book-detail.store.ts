@@ -26,6 +26,10 @@ export class BookDetailStore {
 
   readonly savingAvailability = signal(false);
 
+  // Own review (one per user per book) + review form state
+  readonly myReview = signal<ReviewDto | null>(null);
+  readonly savingReview = signal(false);
+
   readonly isAdmin = this.auth.isAdmin;
 
   readonly averageRating = computed(() => this._book()?.averageRating ?? null);
@@ -67,6 +71,48 @@ export class BookDetailStore {
       this.loading.set(false);
     }
     void this.loadReviews(id);
+    void this.loadMyReview(id);
+  }
+
+  async loadMyReview(bookId: string): Promise<void> {
+    if (!this.auth.isAuthenticated()) { this.myReview.set(null); return; }
+    try {
+      const { data } = await this.api.get<ReviewDto | null>(`/api/books/${bookId}/reviews/me`);
+      this.myReview.set(data ?? null);
+    } catch {
+      this.myReview.set(null);
+    }
+  }
+
+  /** Submit a review; on success the reviews list is refreshed (optimistic insert). */
+  async submitReview(bookId: string, rating: number, title: string, body: string): Promise<boolean> {
+    this.savingReview.set(true);
+    try {
+      const { data } = await this.api.post<ReviewDto>(`/api/books/${bookId}/reviews`, {
+        rating, title: title || undefined, body: body || undefined,
+      });
+      this.myReview.set(data);
+      this.reviews.update(list => [data, ...list]);
+      this.reviewsTotal.update(n => n + 1);
+      return true;
+    } finally {
+      this.savingReview.set(false);
+    }
+  }
+
+  /** Full replace of the caller's own review (PUT). */
+  async updateReview(bookId: string, reviewId: string, rating: number, title: string, body: string): Promise<boolean> {
+    this.savingReview.set(true);
+    try {
+      const { data } = await this.api.put<ReviewDto>(`/api/books/${bookId}/reviews/${reviewId}`, {
+        rating, title: title || undefined, body: body || undefined,
+      });
+      this.myReview.set(data);
+      this.reviews.update(list => list.map(r => (r.id === reviewId ? data : r)));
+      return true;
+    } finally {
+      this.savingReview.set(false);
+    }
   }
 
   async loadReviews(bookId: string, page = 1): Promise<void> {

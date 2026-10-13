@@ -1,17 +1,21 @@
 import { Component, effect, inject, input, signal } from '@angular/core';
 import { Router } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 import type { BookStatus } from '@db/shared';
 import {
   CoverComponent, RatingStarsComponent, StatusBadgeComponent, ReviewCardComponent,
-  SkeletonComponent, EmptyStateComponent, ButtonComponent, ModalComponent, DrawerComponent,
+  SkeletonComponent, EmptyStateComponent, ButtonComponent, DrawerComponent,
 } from '../../shared/ui';
 import { BookDetailStore } from './book-detail.store';
+import { ReadingListsStore } from '../reading/reading-lists.store';
+import { ToastService } from '../../core/toast.service';
+import { AuthService } from '../../core/auth.service';
 
 /** Book detail: cover, meta, availability state machine, reviews (specs/03). */
 @Component({
   selector: 'app-book-detail',
   standalone: true,
-  imports: [CoverComponent, RatingStarsComponent, StatusBadgeComponent, ReviewCardComponent, SkeletonComponent, EmptyStateComponent, ButtonComponent, ModalComponent, DrawerComponent],
+  imports: [CoverComponent, RatingStarsComponent, StatusBadgeComponent, ReviewCardComponent, SkeletonComponent, EmptyStateComponent, ButtonComponent, DrawerComponent, FormsModule],
   template: `
     @if (store.loading() && !store.book()) {
       <div class="flex flex-col gap-4 md:flex-row">
@@ -54,6 +58,13 @@ import { BookDetailStore } from './book-detail.store';
           @if (book.description) {
             <p class="mt-4 max-w-prose leading-relaxed text-ink-soft">{{ book.description }}</p>
           }
+
+          <div class="mt-5 flex flex-wrap gap-2">
+            <ui-button (clicked)="openAddToList()">Add to list</ui-button>
+            <ui-button variant="secondary" (clicked)="openReviewForm()">
+              {{ store.myReview() ? 'Edit your review' : 'Write a review' }}
+            </ui-button>
+          </div>
 
           <!-- Availability state machine (specs/03 §1) -->
           @if (store.availability(); as av) {
@@ -104,12 +115,50 @@ import { BookDetailStore } from './book-detail.store';
           <ui-button (clicked)="confirmTransition()">Confirm</ui-button>
         </div>
       </ui-drawer>
+
+      <!-- Add-to-list drawer: user's lists + create-new inline (specs/03 §5) -->
+      <ui-drawer [open]="listDrawerOpen()" side="bottom" title="Add to list" (closed)="listDrawerOpen.set(false)">
+        @if (lists.lists().length === 0) {
+          <p class="text-sm text-ink-soft">You have no lists yet — create one below.</p>
+        } @else {
+          <ul class="space-y-2" data-testid="add-to-list-options">
+            @for (list of lists.lists(); track list.id) {
+              <li>
+                <button type="button" class="w-full min-h-[44px] rounded-control border border-line bg-paper-raised px-3 py-2 text-left text-ink hover:bg-paper-sunken"
+                  (click)="addToList(list.id)">{{ list.name }} ({{ list.itemCount }})</button>
+              </li>
+            }
+          </ul>
+        }
+        <div class="mt-4 flex gap-2">
+          <input class="min-h-[44px] flex-1 rounded-control border border-line bg-paper-raised px-3 text-ink"
+            placeholder="New list name" maxlength="120" [ngModel]="newListName()" (ngModelChange)="newListName.set($event)" />
+          <ui-button [disabled]="!newListName()" (clicked)="createAndAdd()">Create & add</ui-button>
+        </div>
+      </ui-drawer>
+
+      <!-- Review form drawer with star picker (specs/04 §3) -->
+      <ui-drawer [open]="reviewDrawerOpen()" side="bottom" [title]="reviewEditing() ? 'Edit your review' : 'Write a review'" (closed)="reviewDrawerOpen.set(false)">
+        <div class="flex flex-col gap-3">
+          <ui-rating-stars [value]="reviewRating()" [interactive]="true" (changed)="reviewRating.set($event)" />
+          <input class="min-h-[44px] rounded-control border border-line bg-paper-raised px-3 text-ink" maxlength="140"
+            placeholder="Title (optional)" [ngModel]="reviewTitle()" (ngModelChange)="reviewTitle.set($event)" />
+          <textarea class="min-h-[110px] rounded-control border border-line bg-paper-raised px-3 py-2 text-ink" maxlength="4000"
+            placeholder="What did you think? (optional)" [ngModel]="reviewBody()" (ngModelChange)="reviewBody.set($event)"></textarea>
+          <ui-button [loading]="store.savingReview()" (clicked)="submitReview()">
+            {{ reviewEditing() ? 'Save review' : 'Publish review' }}
+          </ui-button>
+        </div>
+      </ui-drawer>
     }
   `,
 })
 export class BookDetailComponent {
   private readonly router = inject(Router);
   readonly store = inject(BookDetailStore);
+  readonly lists = inject(ReadingListsStore);
+  readonly toast = inject(ToastService);
+  readonly auth = inject(AuthService);
 
   /** Bound via withComponentInputBinding from /books/:id. */
   id = input.required<string>();
@@ -117,6 +166,17 @@ export class BookDetailComponent {
   readonly confirmOpen = signal(false);
   readonly confirmTitle = signal('');
   private pendingTransition: BookStatus | null = null;
+
+  // Add-to-list drawer (specs/03 §5): lists + create-new inline
+  readonly listDrawerOpen = signal(false);
+  readonly newListName = signal('');
+
+  // Review form state (specs/04 §3): one review per user per book, optimistic UI
+  readonly reviewDrawerOpen = signal(false);
+  readonly reviewRating = signal(0);
+  readonly reviewTitle = signal('');
+  readonly reviewBody = signal('');
+  readonly reviewEditing = signal(false);
 
   constructor() {
     effect(() => {
@@ -127,6 +187,56 @@ export class BookDetailComponent {
 
   reload(): void {
     void this.store.load(this.id());
+  }
+
+  openAddToList(): void {
+    if (!this.auth.isAuthenticated()) {
+      void this.router.navigate(['/login'], { queryParams: { returnUrl: `/books/${this.id()}` } });
+      return;
+    }
+    void this.lists.loadLists();
+    this.listDrawerOpen.set(true);
+  }
+
+  async addToList(listId: string): Promise<void> {
+    await this.lists.addBook(listId, this.id());
+    this.listDrawerOpen.set(false);
+  }
+
+  async createAndAdd(): Promise<void> {
+    const created = await this.lists.createList(this.newListName(), '', false);
+    if (created) {
+      this.newListName.set('');
+      await this.addToList(created.id);
+    }
+  }
+
+  openReviewForm(): void {
+    if (!this.auth.isAuthenticated()) {
+      void this.router.navigate(['/login'], { queryParams: { returnUrl: `/books/${this.id()}` } });
+      return;
+    }
+    const mine = this.store.myReview();
+    this.reviewEditing.set(mine !== null);
+    this.reviewRating.set(mine?.rating ?? 0);
+    this.reviewTitle.set(mine?.title ?? '');
+    this.reviewBody.set(mine?.body ?? '');
+    this.reviewDrawerOpen.set(true);
+  }
+
+  async submitReview(): Promise<void> {
+    const bookId = this.id();
+    const rating = this.reviewRating();
+    if (rating < 1 || rating > 5) { this.toast.error('Pick a rating from 1 to 5 stars.'); return; }
+    try {
+      const mine = this.store.myReview();
+      if (mine) await this.store.updateReview(bookId, mine.id, rating, this.reviewTitle(), this.reviewBody());
+      else await this.store.submitReview(bookId, rating, this.reviewTitle(), this.reviewBody());
+      this.reviewDrawerOpen.set(false);
+      this.toast.success(mine ? 'Review updated.' : 'Review published.');
+    } catch (err) {
+      this.toast.error((err as Error).message); // REVIEW_EXISTS etc. (specs/04 §6)
+    }
   }
 
   back(): void {

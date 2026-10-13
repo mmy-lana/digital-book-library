@@ -1,1 +1,0 @@
-import {Component} from "@angular/core"; @Component({selector:"app-root",standalone:true,template:`<main><h1>digital-book-library</h1><p>Service scaffold ready.</p></main>`}) export class AppComponent {}

@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #FBF8F3;
+  --color-paper-raised: #FFFFFF;
+  --color-paper-sunken: #F1EBE1;
+  --color-ink: #221D17;
+  --color-ink-soft: #5C5347;
+  --color-ink-faint: #8C8272;
+  --color-accent: #7A4A24;
+  --color-accent-soft: #EAD9C6;
+  --color-spine-red: #A03A2C;
+  --color-spine-green: #3E6B4F;
+  --color-gold: #B98A2F;
+  --color-line: #E5DDD0;
+
+  --font-display: "Fraunces", "Iowan Old Style", Georgia, serif;
+  --font-body: "Inter", system-ui, sans-serif;
+
+  --radius-card: 10px;
+  --radius-control: 8px;
+  --radius-pill: 999px;
+
+  --shadow-book: 0 1px 2px rgb(34 29 23 / .06), 0 8px 24px -8px rgb(34 29 23 / .18);
+  --shadow-book-hover: 0 2px 4px rgb(34 29 23 / .08), 0 14px 32px -8px rgb(34 29 23 / .26);
+
+  --ease-paper: cubic-bezier(.2, 0, .2, 1);
+  --touch-target: 44px;
+}
+
+/* Dark mode: same hue family inverted; gold and accent unchanged */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-paper: #1D1913;
+    --color-paper-raised: #262019;
+    --color-paper-sunken: #14100C;
+    --color-ink: #EFE9DF;
+    --color-ink-soft: #B8AF9F;
+    --color-ink-faint: #857C6D;
+    --color-line: #3A332A;
+  }
+}
+
+html.dark {
+  --color-paper: #1D1913;
+  --color-paper-raised: #262019;
+  --color-paper-sunken: #14100C;
+  --color-ink: #EFE9DF;
+  --color-ink-soft: #B8AF9F;
+  --color-ink-faint: #857C6D;
+  --color-line: #3A332A;
+}
+
+body {
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

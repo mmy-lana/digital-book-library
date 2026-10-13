@@ -1,7 +1,14 @@
 node_modules/
 dist/
 bin/
+obj/
 .env
 *.db
+*.db-shm
+*.db-wal
 coverage/
 repomix-output.xml
+.pnpm-store/
+.nuget-cache/
+.docker/
+apps/frontend/.angular/

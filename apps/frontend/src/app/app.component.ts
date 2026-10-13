@@ -1,8 +1,9 @@
 import { Component, inject, signal } from '@angular/core';
-import { RouterOutlet, RouterLink, Router } from '@angular/router';
+import { RouterOutlet, RouterLink, Router, RouterLinkActive } from '@angular/router';
 import { AuthService } from './core/auth.service';
 import { ToastService } from './core/toast.service';
 import { ButtonComponent, ToastViewportComponent } from './shared/ui';
+import { ThemeToggleComponent } from './shared/theme-toggle.component';
 
 /**
  * App shell: sticky paper-white header with brand, primary nav, auth controls,
@@ -11,23 +12,27 @@ import { ButtonComponent, ToastViewportComponent } from './shared/ui';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, ButtonComponent, ToastViewportComponent],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, ButtonComponent, ToastViewportComponent, ThemeToggleComponent],
   template: `
     <a class="skip-link" href="#main-content">Skip to content</a>
-    <header class="sticky top-0 z-40 border-b border-line bg-paper-raised/95 backdrop-blur">
+    <header class="sticky top-0 z-40 border-b border-line bg-paper-raised">
       <div class="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-3 px-4">
         <a routerLink="/" class="flex min-h-[44px] items-center gap-2 font-display text-lg font-semibold text-ink">
-          <span class="inline-flex h-7 w-7 items-center justify-center rounded-card bg-accent text-sm text-white" aria-hidden="true">db</span>
+          <span class="inline-flex h-7 w-7 items-center justify-center rounded-card bg-accent text-sm font-bold text-white">db</span>
           <span class="hidden sm:inline">Digital Book Library</span>
         </a>
         <nav class="flex items-center gap-1" aria-label="Primary">
-          <a routerLink="/" class="nav-link">Catalog</a>
-          <a routerLink="/lists" class="nav-link">Lists</a>
+          <a routerLink="/" routerLinkActive="active" class="nav-link">Catalog</a>
+          <a routerLink="/lists" routerLinkActive="active" class="nav-link">Lists</a>
+          @if (auth.isAdmin()) {
+            <a routerLink="/admin" routerLinkActive="active" class="nav-link">Admin</a>
+          }
           @if (auth.isAuthenticated()) {
             <span class="ml-2 hidden text-xs text-ink-faint md:inline">{{ auth.user()?.displayName }}</span>
             <ui-button variant="ghost" size="sm" (clicked)="signOut()">Sign out</ui-button>
           } @else {
             <a routerLink="/login" class="nav-link">Sign in</a>
+            <app-theme-toggle />
           }
         </nav>
       </div>

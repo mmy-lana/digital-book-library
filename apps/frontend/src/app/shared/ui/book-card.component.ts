@@ -12,7 +12,7 @@ import { CoverComponent } from './cover.component';
   imports: [StatusBadgeComponent, RatingStarsComponent, CoverComponent],
   template: `
     <article class="group relative flex h-full flex-col overflow-hidden rounded-card bg-paper-raised shadow-book transition-shadow duration-base hover:shadow-book-hover">
-      <button type="button" class="card-link" (click)="opened.emit(book().id)" [attr.aria-label]="'Open ' + book().title">
+      <button type="button" class="card-link" (click)="opened.emit(book().id)">
         <div class="cover-area">
           <ui-cover [title]="book().title" [src]="book().coverUrl" />
         </div>

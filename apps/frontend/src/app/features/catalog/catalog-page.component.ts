@@ -22,7 +22,7 @@ import { CatalogStore } from './catalog.store';
         (genreChanged)="onGenre($event)" (statusChanged)="onStatus($event)" />
 
       @if (store.loading() && store.books().length === 0) {
-        <div class="grid grid-cols-2 gap-4 md:grid-cols-3 lg:auto-fill" data-testid="catalog-grid-loading">
+        <div class="grid grid-cols-2 gap-4 min-[430px]:grid-cols-2 md:grid-cols-3 lg:auto-fill" data-testid="catalog-grid-loading">
           @for (i of skeletonKeys; track i) {
             <div class="flex flex-col gap-2 rounded-card bg-paper-raised p-3 shadow-book">
               <ui-skeleton shape="cover" />
@@ -37,7 +37,7 @@ import { CatalogStore } from './catalog.store';
           description="No titles match your search. Try different words or clear the filters."
           actionLabel="Clear search" (actioned)="onClear()" />
       } @else {
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:auto-fill" data-testid="catalog-grid">
+        <div class="grid grid-cols-1 gap-4 min-[430px]:grid-cols-2 md:grid-cols-3 lg:auto-fill" data-testid="catalog-grid">
           @for (book of store.books(); track book.id) {
             <ui-book-card [book]="book" (opened)="openBook($event)" />
           }
@@ -48,7 +48,8 @@ import { CatalogStore } from './catalog.store';
     </div>
   `,
   styles: `
-    .lg\\:auto-fill { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+    /* >=1024px: 4-5 column auto-fill grid with min 200px per card (specs/02 §3).
+       Below 1024px the Tailwind classes grid-cols-1 / sm:grid-cols-2 / md:grid-cols-3 apply. */
     @media (min-width: 1024px) {
       .lg\\:auto-fill { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
     }

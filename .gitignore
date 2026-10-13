@@ -12,3 +12,4 @@ repomix-output.xml
 .nuget-cache/
 .docker/
 apps/frontend/.angular/
+.turbo/

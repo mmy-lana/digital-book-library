@@ -15,8 +15,8 @@ export type BadgeTone = 'neutral' | 'success' | 'danger' | 'accent';
       letter-spacing: 0.01em;
     }
     .neutral { background: var(--color-paper-sunken); color: var(--color-ink-soft); }
-    .success { background: color-mix(in srgb, var(--color-spine-green) 14%, transparent); color: var(--color-spine-green); }
-    .danger { background: color-mix(in srgb, var(--color-spine-red) 14%, transparent); color: var(--color-spine-red); }
+    .success { background: #E8EDEA; color: #2F533C; }
+    .danger { background: #F4E7E6; color: #8A2F23; }
     .accent { background: var(--color-accent-soft); color: var(--color-accent); }
   `,
 })

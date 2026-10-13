@@ -16,9 +16,9 @@ import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core
           (error)="failed.set(true)"
         />
       } @else {
-        <div class="absolute inset-0 flex flex-col items-center justify-center gap-1" [style.background]="spineColor()">
-          <span class="font-display text-2xl font-bold text-white/90" aria-hidden="true">{{ initials() }}</span>
-          <span class="px-2 text-center text-[0.625rem] font-medium uppercase tracking-wider text-white/70">{{ title() }}</span>
+        <div class="spine-block absolute inset-0 flex flex-col items-center justify-center gap-1" [style.--spine-base]="spineColor()">
+          <span class="font-display text-2xl font-bold text-ink" aria-hidden="true">{{ initials() }}</span>
+          <span class="px-2 text-center text-[0.625rem] font-medium uppercase tracking-wider text-ink-soft">{{ title() }}</span>
         </div>
       }
     </div>
@@ -26,6 +26,11 @@ import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core
   styles: `
     :host { display: block; }
     div[aspect-ratio] { aspect-ratio: 2 / 3; }
+    /* Mode-aware spine tint: mixes the base hue with the raised surface so the
+       placeholder text (var(--color-ink)) always passes contrast in light and dark. */
+    .spine-block {
+      background: color-mix(in srgb, var(--spine-base, var(--color-accent)) 22%, var(--color-paper-raised));
+    }
   `,
 })
 export class CoverComponent {

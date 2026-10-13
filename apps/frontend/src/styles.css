@@ -6,7 +6,7 @@
   --color-paper-sunken: #F1EBE1;
   --color-ink: #221D17;
   --color-ink-soft: #5C5347;
-  --color-ink-faint: #8C8272;
+  --color-ink-faint: #746C5E;
   --color-accent: #7A4A24;
   --color-accent-soft: #EAD9C6;
   --color-spine-red: #A03A2C;
@@ -36,7 +36,7 @@
     --color-paper-sunken: #14100C;
     --color-ink: #EFE9DF;
     --color-ink-soft: #B8AF9F;
-    --color-ink-faint: #857C6D;
+    --color-ink-faint: #B8AF9F;
     --color-line: #3A332A;
   }
 }
@@ -47,7 +47,7 @@ html.dark {
   --color-paper-sunken: #14100C;
   --color-ink: #EFE9DF;
   --color-ink-soft: #B8AF9F;
-  --color-ink-faint: #857C6D;
+  --color-ink-faint: #B8AF9F;
   --color-line: #3A332A;
 }
 
@@ -68,3 +68,20 @@ h1, h2, h3 {
     animation-duration: 0.01ms !important;
   }
 }
+
+/* Dark-mode contrast: accent-as-text moves to gold (unchanged token); badge tints go dark. */
+@media (prefers-color-scheme: dark) {
+  html:not(.light) .text-accent,
+  html:not(.light) .nav-link.active,
+  html:not(.light) .ghost,
+  html:not(.light) .text-accent-hover { color: var(--color-gold); }
+  html:not(.light) .danger { background: #3A2A26; color: #F0B9B0; }
+  html:not(.light) .success { background: #26332C; color: #A7C4B0; }
+  html:not(.light) .accent { background: #3A2A26; color: #EAD9C6; }
+}
+html.dark .text-accent,
+html.dark .nav-link.active,
+html.dark .ghost { color: var(--color-gold); }
+html.dark .danger { background: #3A2A26; color: #F0B9B0; }
+html.dark .success { background: #26332C; color: #A7C4B0; }
+html.dark .accent { background: #3A2A26; color: #EAD9C6; }

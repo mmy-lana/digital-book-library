@@ -1,4 +1,10 @@
-## 1. Turborepo Monorepo Topology
+# Digital Book Library — Architecture
+
+> **As-built note (added for publication).** This is the design record; the code is authoritative
+> where the two differ. The as-built stack is **.NET 10** (`net10.0`) with EF Core 10 and SQLite,
+> Angular **22.3**, xunit tests in `apps/backend-tests`, and a CI workflow at
+> `.github/workflows/ci.yml` (api tests + frontend tests/build). Swagger UI is mapped in every
+> environment. See `README.md` for the as-built overview.
 
 ```
 digital-book-library/

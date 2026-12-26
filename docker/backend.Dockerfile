@@ -1,12 +1,12 @@
 # Multi-stage backend: SDK build → ASP.NET Core runtime (port 8106)
-FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 COPY apps/backend/DigitalBookLibrary.Api.csproj apps/backend/
 RUN dotnet restore apps/backend/DigitalBookLibrary.Api.csproj
 COPY apps/backend/ apps/backend/
 RUN dotnet publish apps/backend/DigitalBookLibrary.Api.csproj -c Release -o /app /p:UseAppHost=false
 
-FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 RUN apt-get update && apt-get install -y --no-install-recommends curl \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /app

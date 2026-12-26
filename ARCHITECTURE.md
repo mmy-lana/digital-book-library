@@ -107,6 +107,9 @@ Every successful or failed endpoint returns the unified envelope (wrapped via a 
 ## 6. Security
 
 - **JWT auth:** ASP.NET Core JWT bearer (latest). Access token 15 min, refresh token 7 days stored httpOnly cookie scoped to `/api/auth/refresh`. Roles: `Reader`, `Admin`. Password hashing with PBKDF2 (or latest ASP.NET identity primitives) — never plaintext.
+- **Token types (SEC-05):** access and refresh tokens share key/issuer/audience, so `token_type` (`access` | `refresh`) is the only thing that separates them. `POST /api/auth/refresh` only accepts a `refresh` token (`TokenService.ValidateRefreshToken`); `ValidateAccessToken` rejects `refresh` tokens; and the JwtBearer handler rejects `token_type=refresh` in `OnTokenValidated`, so a 7-day refresh token cannot be used as a bearer credential. Access tokens minted before this change carry no `token_type` claim and are still treated as access tokens. Tests: `apps/backend-tests/TokenServiceTests.cs` (9 xunit tests).
+- **Refresh cookie transport (SEC-06):** the cookie used to be hard-coded `Secure = false` (local http). Set `Jwt__RefreshCookieSecure=true` in a TLS deployment; `Jwt:RefreshCookieSecure` in `appsettings.json` stays `false` so the local http compose stack keeps working.
+- **Signing key (SEC-01):** `Jwt:Key` is a committed development value; `Program.cs` refuses to start outside `Development` when it is still that value or shorter than 32 bytes. Set `Jwt__Key` in any deployment.
 - **CORS:** policy explicitly allowing origin `http://localhost:5106` (and `http://localhost:5106` only in dev); allowed methods `GET, POST, PUT, PATCH, DELETE, OPTIONS`; allowed headers `Authorization, Content-Type`; credentials enabled (refresh cookie). No wildcard origins.
 - **Rate limiting:** .NET rate limiting middleware (latest) — sliding window 100 req/min per IP for reads, fixed window 10 req/min for auth endpoints, 5 req/min for review writes; 429 responses return the envelope with `RATE_LIMITED`.
 - **Error handling:** global exception-handling middleware + `GlobalExceptionFilter` (`IExceptionFilter`) mapping `AppException` subtypes to status codes; unhandled exceptions → 500 with `INTERNAL` code and `requestId`, never stack traces to clients.
@@ -119,3 +122,20 @@ Every successful or failed endpoint returns the unified envelope (wrapped via a 
 - Responsive strategy detailed in specs/02; verification matrix detailed in Tasks 5.
 
 ---
+
+## Runtime & dependency notes (2026-12-26)
+
+- **.NET 10 LTS:** both `DigitalBookLibrary.Api` and `DigitalBookLibrary.Tests` target `net10.0`; `Microsoft.AspNetCore.Authentication.JwtBearer`,
+  `Microsoft.EntityFrameworkCore.Sqlite` and `Microsoft.EntityFrameworkCore.Design` are pinned to `10.0.16`; Docker images use
+  `mcr.microsoft.com/dotnet/sdk:10.0` / `aspnet:10.0`; CI runs `dotnet-version: '10.0.x'`. Test project uses `Microsoft.NET.Test.Sdk` 18.13.0,
+  `xunit` 2.9.3 (test runner unchanged). A transitive high `Microsoft.Bcl.Cryptography 10.0.2` (GHSA-jhxf-6qff-p2jg) is overridden with
+  `10.0.16`; `dotnet list package --vulnerable --include-transitive` reports **no vulnerable packages** for API and test projects.
+- **Frontend:** Angular 22.3.4 / `@angular/build` 22.3.2, vitest 5.1.2; transitive overrides in `pnpm-workspace.yaml` (`vite 8.4.6`,
+  `tinypool 2.2.0`, `ws 8.23.4`, `parse5 8.1.1`, `domutils 4.1.2`, `zod 4.6.7`). `pnpm audit --prod` clean; full audit leaves 6 moderate /
+  2 low dev-tooling advisories (fast-uri, css-what, semver) — disclosed. Dev/preview binds `127.0.0.1:5106`; compose publishes ports on
+  `127.0.0.1:8106` / `127.0.0.1:5106`.
+- **Demo accounts vs production:** `DemoSeeding.Resolve` seeds only when `ASPNETCORE_ENVIRONMENT=Development`; `SEED_DEMO=true` outside
+  Development fails startup (verified: Production + `SEED_DEMO=true` exits with InvalidOperationException; fresh Production DB accepts
+  no demo credentials — login 401). SQLite compatibility with the previous revision verified: DB created by the net9 revision starts and
+  serves reader login/catalog under the net10 build.
+- **Generated artifacts:** `apps/frontend/.turbo/turbo-build.log` is no longer tracked (`.turbo/` is ignored); `bin/`, `obj/`, `dist/`, `*.db` ignored.

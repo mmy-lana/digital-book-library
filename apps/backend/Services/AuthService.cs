@@ -53,7 +53,10 @@ public sealed class AuthService(IUserRepository users, ITokenService tokens, IHt
     public async Task<AuthResponseDto?> RefreshAsync(string? refreshToken, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(refreshToken)) return null;
-        var principal = tokens.ValidateToken(refreshToken);
+        // SEC-05: only a token minted as a refresh token may renew a session; an
+        // access token presented here used to be accepted and extended a
+        // 15-minute credential into a 7-day one.
+        var principal = tokens.ValidateRefreshToken(refreshToken);
         if (principal is null) return null;
         var user = await users.GetByIdAsync(principal.Id, ct);
         if (user is null) return null;

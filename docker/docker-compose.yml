@@ -4,7 +4,7 @@ services:
       context: ..
       dockerfile: docker/backend.Dockerfile
     ports:
-      - "8106:8106"
+      - "127.0.0.1:8106:8106"
     environment:
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
       SEED_DEMO: ${SEED_DEMO:-true}
@@ -19,7 +19,7 @@ services:
       context: ..
       dockerfile: docker/frontend.Dockerfile
     ports:
-      - "5106:5106"
+      - "127.0.0.1:5106:5106"
     depends_on:
       backend:
         condition: service_healthy

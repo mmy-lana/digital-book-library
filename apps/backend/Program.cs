@@ -68,6 +68,9 @@ if (!builder.Environment.IsDevelopment() &&
     throw new InvalidOperationException("Jwt:Key is the committed development key; set Jwt__Key to a production secret");
 if (Encoding.UTF8.GetByteCount(jwtKey) < 32)
     throw new InvalidOperationException("Jwt:Key must be at least 32 bytes");
+// SEC-06: the refresh cookie is Secure by default; an explicit `false` is only
+// accepted in the Development environment (a local http stack).
+TokenService.AssertRefreshCookiePolicy(builder.Configuration, builder.Environment.IsDevelopment());
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
@@ -81,6 +84,21 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidAudience = "digital-book-library-web",
             ValidateLifetime = true,
             ClockSkew = TimeSpan.FromSeconds(30)
+        };
+        // SEC-05: access and refresh tokens share key/issuer/audience, so the
+        // bearer handler would otherwise accept a 7-day refresh token (which
+        // carries the Role claim) anywhere an access token is expected.
+        options.Events = new JwtBearerEvents
+        {
+            OnTokenValidated = ctx =>
+            {
+                var tokenType = ctx.Principal?.FindFirst(TokenService.TokenTypeClaim)?.Value;
+                if (string.Equals(tokenType, TokenService.RefreshTokenType, StringComparison.Ordinal))
+                {
+                    ctx.Fail("Refresh tokens are not accepted as access tokens.");
+                }
+                return Task.CompletedTask;
+            }
         };
     });
 builder.Services.AddAuthorization();
@@ -125,13 +143,15 @@ builder.Services.AddSwaggerGen(options =>
 var app = builder.Build();
 
 // ---- DB init + seed ----
-// Seeded accounts use documented dev credentials, so seeding is confined to
-// Development (or an explicit SEED_DEMO=true) — never a production pathway.
+// Seeded accounts use documented demo credentials, so seeding happens only in
+// Development. SEED_DEMO=true outside Development is refused at startup (see
+// DemoSeeding) rather than creating a known-password account in a deployment.
+var seedDemo = DemoSeeding.Resolve(
+    builder.Environment.IsDevelopment(),
+    Environment.GetEnvironmentVariable(DemoSeeding.EnvironmentVariable));
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<LibraryDbContext>();
-    var seedDemo = builder.Environment.IsDevelopment()
-        || string.Equals(Environment.GetEnvironmentVariable("SEED_DEMO"), "true", StringComparison.OrdinalIgnoreCase);
     DbInitializer.Initialize(db, seedDemo);
 }
 

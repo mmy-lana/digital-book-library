@@ -16,9 +16,13 @@ import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core
           (error)="failed.set(true)"
         />
       } @else {
-        <div class="spine-block absolute inset-0 flex flex-col items-center justify-center gap-1" [style.--spine-base]="spineColor()">
-          <span class="font-display text-2xl font-bold text-ink" aria-hidden="true">{{ initials() }}</span>
-          <span class="px-2 text-center text-[0.625rem] font-medium uppercase tracking-wider text-ink-soft">{{ title() }}</span>
+        <div class="spine-block absolute inset-0" [style.--spine-base]="spineColor()">
+          <span class="spine-band" aria-hidden="true"></span>
+          <div class="flex h-full flex-col items-center justify-center gap-2 px-3 text-center">
+            <span class="monogram font-display" aria-hidden="true">{{ initials() }}</span>
+            <!-- Decorative duplicate of the card title (announced once, by the h3). -->
+            <span aria-hidden="true" class="line-clamp-2 px-1 text-xs font-medium uppercase leading-tight tracking-wider text-ink-soft">{{ title() }}</span>
+          </div>
         </div>
       }
     </div>
@@ -30,6 +34,23 @@ import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core
        placeholder text (var(--color-ink)) always passes contrast in light and dark. */
     .spine-block {
       background: color-mix(in srgb, var(--spine-base, var(--color-accent)) 22%, var(--color-paper-raised));
+    }
+    /* A drawn spine edge and a hairline frame make the placeholder read as a
+       bound book instead of a colour swatch — all CSS, no cover artwork. */
+    .spine-band {
+      position: absolute; inset: 0 auto 0 0; width: 0.55rem;
+      background: color-mix(in srgb, var(--spine-base, var(--color-accent)) 55%, var(--color-paper-raised));
+      box-shadow: inset -1px 0 0 rgb(34 29 23 / .14);
+    }
+    .spine-block::after {
+      content: ''; position: absolute; inset: 0; pointer-events: none;
+      box-shadow: inset 0 0 0 1px rgb(34 29 23 / .10);
+    }
+    .monogram {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 3.25rem; height: 3.25rem; border-radius: 999px;
+      border: 1px solid color-mix(in srgb, var(--spine-base, var(--color-accent)) 45%, transparent);
+      font-size: 1.375rem; font-weight: 700; color: var(--color-ink);
     }
   `,
 })

@@ -15,14 +15,14 @@ import { CatalogStore } from './catalog.store';
   imports: [BookCardComponent, SearchBarComponent, PaginationComponent, FilterBarComponent, SkeletonComponent, EmptyStateComponent],
   template: `
     <div class="flex flex-col gap-4 py-2">
-      <div class="hidden md:block">
+      <div>
         <ui-search-bar [query]="store.query()" (submitted)="onSearch($event)" (cleared)="onClear()" />
       </div>
       <ui-filter-bar [genres]="genres()" [(genre)]="selectedGenre" [(status)]="selectedStatus"
         (genreChanged)="onGenre($event)" (statusChanged)="onStatus($event)" />
 
       @if (store.loading() && store.books().length === 0) {
-        <div class="grid grid-cols-2 gap-4 min-[430px]:grid-cols-2 md:grid-cols-3 lg:auto-fill" data-testid="catalog-grid-loading">
+        <div class="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:auto-fill" data-testid="catalog-grid-loading">
           @for (i of skeletonKeys; track i) {
             <div class="flex flex-col gap-2 rounded-card bg-paper-raised p-3 shadow-book">
               <ui-skeleton shape="cover" />
@@ -37,9 +37,11 @@ import { CatalogStore } from './catalog.store';
           description="No titles match your search. Try different words or clear the filters."
           actionLabel="Clear search" (actioned)="onClear()" />
       } @else {
-        <div class="grid grid-cols-1 gap-4 min-[430px]:grid-cols-2 md:grid-cols-3 lg:auto-fill" data-testid="catalog-grid">
+        <!-- Two columns from the smallest screen: one full-width cover per row made the
+             390 px catalog 8287 px tall for a single 12-book page. -->
+        <div class="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:auto-fill" data-testid="catalog-grid">
           @for (book of store.books(); track book.id) {
-            <ui-book-card [book]="book" (opened)="openBook($event)" />
+            <ui-book-card [book]="book" [queryParams]="currentParams()" />
           }
         </div>
         <ui-pagination [page]="store.page()" [totalPages]="store.totalPages()" [pageSize]="12"
@@ -49,7 +51,7 @@ import { CatalogStore } from './catalog.store';
   `,
   styles: `
     /* >=1024px: 4-5 column auto-fill grid with min 200px per card (specs/02 §3).
-       Below 1024px the Tailwind classes grid-cols-1 / sm:grid-cols-2 / md:grid-cols-3 apply. */
+       Below 1024px the Tailwind classes grid-cols-2 / md:grid-cols-3 apply. */
     @media (min-width: 1024px) {
       .lg\\:auto-fill { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
     }
@@ -130,11 +132,8 @@ export class CatalogPageComponent {
     await this.syncUrl();
   }
 
-  openBook(id: string): void {
-    void this.router.navigate(['/books', id], { queryParams: this.currentParams() });
-  }
-
-  private currentParams(): Record<string, string> {
+  /** Query string kept on the URL and passed to each card's book link. */
+  currentParams(): Record<string, string> {
     const params: Record<string, string> = {};
     if (this.store.query()) params['q'] = this.store.query();
     if (this.store.genre()) params['genre'] = this.store.genre();

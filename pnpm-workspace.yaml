@@ -1,8 +1,20 @@
 packages:
   - 'apps/*'
   - 'packages/*'
+allowBuilds:
+  '@parcel/watcher': set this to true or false
+  esbuild: set this to true or false
+  lmdb: set this to true or false
+  msgpackr-extract: set this to true or false
 onlyBuiltDependencies:
   - '@parcel/watcher'
   - esbuild
   - lmdb
   - msgpackr-extract
+overrides:
+  zod: "4.6.7"
+  tinypool: "2.2.0"
+  ws: "8.23.4"
+  parse5: "8.1.1"
+  domutils: "4.1.2"
+  vite: "8.4.6"

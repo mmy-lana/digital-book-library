@@ -29,6 +29,16 @@ export class BadgeComponent {
 }
 
 /** Maps a BookStatus to its badge tone per specs/02 (Available=green, OnLoan=red, others faint). */
+/** Human-readable label for a book status (the API enum is `OnLoan`, the UI says "On loan"). */
+export function statusLabel(status: BookStatus): string {
+  switch (status) {
+    case 'Available': return 'Available';
+    case 'OnLoan': return 'On loan';
+    case 'InCataloguing': return 'In cataloguing';
+    case 'Retired': return 'Retired';
+  }
+}
+
 export function statusTone(status: BookStatus): BadgeTone {
   switch (status) {
     case 'Available': return 'success';
@@ -41,10 +51,11 @@ export function statusTone(status: BookStatus): BadgeTone {
   selector: 'ui-status-badge',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<ui-badge [tone]="tone()" [label]="status()" />`,
+  template: `<ui-badge [tone]="tone()" [label]="label()" />`,
   imports: [BadgeComponent],
 })
 export class StatusBadgeComponent {
   status = input.required<BookStatus>();
   tone = computed(() => statusTone(this.status()));
+  label = computed(() => statusLabel(this.status()));
 }

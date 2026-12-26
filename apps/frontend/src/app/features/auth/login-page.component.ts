@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, isDevMode, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { ApiClient } from '../../core/api';
@@ -27,7 +27,11 @@ import type { AuthResponseDto } from '@db/shared';
         @if (error(); as err) { <p class="text-sm text-spine-red" role="alert">{{ err }}</p> }
         <ui-button type="submit" [loading]="busy()">Sign in</ui-button>
       </form>
-      <p class="mt-4 text-xs text-ink-faint">Demo accounts: reader&#64;library.test / Reader#Library2026 · admin&#64;library.test / Admin#Library2026</p>
+      <!-- Demo credentials are a local-development convenience only: a production
+           build hides the hint and leaves the form empty. -->
+      @if (showDemoAccounts) {
+        <p class="mt-4 text-xs text-ink-faint">Demo accounts: reader&#64;library.test / Reader#Library2026 · admin&#64;library.test / Admin#Library2026</p>
+      }
     </div>
   `,
 })
@@ -38,8 +42,10 @@ export class LoginPageComponent {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
-  readonly email = signal('reader@library.test');
-  readonly password = signal('Reader#Library2026');
+  /** True only in development builds (`ng serve` / unoptimized build). */
+  readonly showDemoAccounts = isDevMode();
+  readonly email = signal(this.showDemoAccounts ? 'reader@library.test' : '');
+  readonly password = signal(this.showDemoAccounts ? 'Reader#Library2026' : '');
   readonly busy = signal(false);
   readonly error = signal<string | null>(null);
 

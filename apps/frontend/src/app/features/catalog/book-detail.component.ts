@@ -29,13 +29,28 @@ import { AuthService } from '../../core/auth.service';
     } @else if (store.error()) {
       <ui-empty-state icon="info" title="Something went wrong" [description]="store.error()!" actionLabel="Retry" (actioned)="reload()" />
     } @else if (store.book(); as book) {
-      <div class="grid gap-6 py-2 md:grid-cols-[280px_1fr]">
-        <div class="md:sticky md:top-20 md:self-start">
+      <div class="grid gap-6 py-2 md:grid-cols-[280px_1fr] md:grid-rows-[auto_1fr]">
+        <!-- Mobile: title block first, then the cover, then the details.
+             From md up the cover sits in the left column spanning both rows and the
+             title block is the top of the right column. -->
+        <header class="min-w-0 md:col-start-2 md:row-start-1">
+          <h1 class="font-display text-2xl font-semibold text-ink md:text-3xl">{{ book.title }}</h1>
+          @if (book.subtitle) { <p class="mt-1 text-lg text-ink-soft">{{ book.subtitle }}</p> }
+          @if (book.authors.length) { <p class="mt-1 text-base text-ink-soft">{{ authorLine(book) }}</p> }
+          <div class="mt-3 flex flex-wrap items-center gap-3">
+            <ui-status-badge [status]="book.status" />
+            @if (book.averageRating; as rating) {
+              <ui-rating-stars [value]="rating" />
+              <span class="text-sm text-ink-faint">{{ book.averageRating }} · {{ book.reviewCount }} review(s)</span>
+            }
+          </div>
+        </header>
+
+        <div class="md:sticky md:top-20 md:col-start-1 md:row-span-2 md:row-start-1 md:self-start">
           <div class="mx-auto max-w-[280px] overflow-hidden rounded-card shadow-book">
             <ui-cover [title]="book.title" [src]="book.coverUrl" />
           </div>
           <dl class="mt-4 space-y-1 text-sm text-ink-soft">
-            @if (book.authors.length) {<div><dt class="inline font-medium text-ink">Authors: </dt><dd class="inline">{{ authorLine(book) }}</dd></div>}
             @if (book.isbn) {<div><dt class="inline font-medium text-ink">ISBN: </dt><dd class="inline">{{ book.isbn }}</dd></div>}
             @if (book.publishedYear) {<div><dt class="inline font-medium text-ink">Published: </dt><dd class="inline">{{ book.publishedYear }}</dd></div>}
             @if (book.pageCount) {<div><dt class="inline font-medium text-ink">Pages: </dt><dd class="inline">{{ book.pageCount }}</dd></div>}
@@ -44,17 +59,7 @@ import { AuthService } from '../../core/auth.service';
           </dl>
         </div>
 
-        <div class="min-w-0">
-          <h1 class="font-display text-2xl font-semibold text-ink md:text-3xl">{{ book.title }}</h1>
-          @if (book.subtitle) { <p class="mt-1 text-lg text-ink-soft">{{ book.subtitle }}</p> }
-          <div class="mt-3 flex flex-wrap items-center gap-3">
-            <ui-status-badge [status]="book.status" />
-            @if (book.averageRating; as rating) {
-              <ui-rating-stars [value]="rating" />
-              <span class="text-sm text-ink-faint">{{ book.averageRating }} · {{ book.reviewCount }} review(s)</span>
-            }
-          </div>
-
+        <div class="min-w-0 md:col-start-2 md:row-start-2">
           @if (book.description) {
             <p class="mt-4 max-w-prose leading-relaxed text-ink-soft">{{ book.description }}</p>
           }
@@ -65,6 +70,9 @@ import { AuthService } from '../../core/auth.service';
               {{ store.myReview() ? 'Edit your review' : 'Write a review' }}
             </ui-button>
           </div>
+          @if (!auth.isAuthenticated()) {
+            <p class="mt-2 text-xs text-ink-soft">Reading lists and reviews need an account — you will be asked to sign in.</p>
+          }
 
           <!-- Availability state machine (specs/03 §1) -->
           @if (store.availability(); as av) {

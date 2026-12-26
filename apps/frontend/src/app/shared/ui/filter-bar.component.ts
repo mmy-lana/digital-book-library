@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, input, model, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import type { BookStatus, GenreDto } from '@db/shared';
+import { statusLabel } from './badge.component';
 
 const STATUSES: BookStatus[] = ['Available', 'OnLoan', 'InCataloguing', 'Retired'];
 
@@ -36,7 +37,7 @@ const STATUSES: BookStatus[] = ['Available', 'OnLoan', 'InCataloguing', 'Retired
       >
         <option value="">Any status</option>
         @for (s of statuses; track s) {
-          <option [value]="s">{{ s }}</option>
+          <option [value]="s">{{ label(s) }}</option>
         }
       </select>
     </div>
@@ -59,6 +60,11 @@ const STATUSES: BookStatus[] = ['Available', 'OnLoan', 'InCataloguing', 'Retired
   imports: [FormsModule],
 })
 export class FilterBarComponent {
+  /** Human status label for the option text ("On loan", not the enum value). */
+  label(status: BookStatus): string {
+    return statusLabel(status);
+  }
+
   genres = input.required<GenreDto[]>();
   genre = model<string>('');
   status = model<BookStatus | ''>('');

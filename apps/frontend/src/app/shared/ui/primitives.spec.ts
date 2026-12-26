@@ -12,7 +12,7 @@ import type { Type } from '@angular/core';
 import type { BookSummaryDto, ReviewDto } from '@db/shared';
 
 import { ButtonComponent } from './button.component';
-import { BadgeComponent, StatusBadgeComponent, statusTone } from './badge.component';
+import { BadgeComponent, StatusBadgeComponent, statusLabel, statusTone } from './badge.component';
 import { BookCardComponent } from './book-card.component';
 import { CoverComponent } from './cover.component';
 import { RatingStarsComponent } from './rating-stars.component';
@@ -86,6 +86,14 @@ describe('BadgeComponent / StatusBadgeComponent', () => {
   it('derives status badge tone from status', () => {
     expect(create(StatusBadgeComponent, { status: 'Available' }).tone()).toBe('success');
   });
+
+  it('shows human status labels (the API enum is OnLoan, the UI says "On loan")', () => {
+    expect(statusLabel('Available')).toBe('Available');
+    expect(statusLabel('OnLoan')).toBe('On loan');
+    expect(statusLabel('InCataloguing')).toBe('In cataloguing');
+    expect(statusLabel('Retired')).toBe('Retired');
+    expect(create(StatusBadgeComponent, { status: 'OnLoan' }).label()).toBe('On loan');
+  });
 });
 
 describe('BookCardComponent', () => {
@@ -102,6 +110,15 @@ describe('BookCardComponent', () => {
       { id: 'a2', fullName: 'Slavery Archive', sortName: 'S' },
     ] } });
     expect(c.authorsLine()).toBe('Toni Morrison, Slavery Archive');
+  });
+
+  it('links the card to the book route and carries the catalog query params', () => {
+    const c = create(BookCardComponent, { book, queryParams: { q: 'morrison', page: '2' } });
+    // The clickable surface is a router link, so the card renders a real href
+    // (open in new tab / middle click / keyboard) instead of a scripted button.
+    expect(c.linkCommands()).toEqual(['/books', 'b1']);
+    expect(c.queryParams()).toEqual({ q: 'morrison', page: '2' });
+    expect(create(BookCardComponent, { book }).queryParams()).toEqual({});
   });
 });
 

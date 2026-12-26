@@ -21,8 +21,8 @@
   --radius-control: 8px;
   --radius-pill: 999px;
 
-  --shadow-book: 0 1px 2px rgb(34 29 23 / .06), 0 8px 24px -8px rgb(34 29 23 / .18);
-  --shadow-book-hover: 0 2px 4px rgb(34 29 23 / .08), 0 14px 32px -8px rgb(34 29 23 / .26);
+  --shadow-book: 0 1px 2px rgb(34 29 23 / .05), 0 3px 10px -4px rgb(34 29 23 / .10);
+  --shadow-book-hover: 0 2px 4px rgb(34 29 23 / .07), 0 6px 16px -6px rgb(34 29 23 / .14);
 
   --ease-paper: cubic-bezier(.2, 0, .2, 1);
   --touch-target: 44px;

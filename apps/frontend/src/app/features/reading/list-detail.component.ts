@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import type { ReadingItemStatus } from '@db/shared';
 import {
-  BookCardComponent, ButtonComponent, CoverComponent, EmptyStateComponent,
+  ButtonComponent, CoverComponent, EmptyStateComponent,
   SkeletonComponent, StatusSelectComponent,
 } from '../../shared/ui';
 import { ReadingListsStore } from './reading-lists.store';
@@ -14,7 +14,7 @@ const FILTERS: Array<ReadingItemStatus | ''> = ['', 'WantToRead', 'Reading', 'Fi
 @Component({
   selector: 'app-list-detail',
   standalone: true,
-  imports: [RouterLink, FormsModule, BookCardComponent, ButtonComponent, CoverComponent, EmptyStateComponent, SkeletonComponent, StatusSelectComponent],
+  imports: [RouterLink, FormsModule, ButtonComponent, CoverComponent, EmptyStateComponent, SkeletonComponent, StatusSelectComponent],
   template: `
     @if (store.itemsLoading() && !store.currentList()) {
       <div class="mt-4 space-y-3"><ui-skeleton shape="rect" /><ui-skeleton shape="rect" /></div>

@@ -165,7 +165,11 @@ public sealed class ReadingListService(IReadingListRepository lists, LibraryDbCo
     private async Task<ReadingList> RequireOwnedAsync(string id, string requesterId, bool isAdmin, CancellationToken ct)
     {
         var list = await lists.GetByIdAsync(id, ct) ?? throw new NotFoundAppException();
-        if (list.OwnerId != requesterId && !isAdmin) throw new ForbiddenAppException("Only the list owner may modify this list.");
+        // 404, not 403, for a list the requester does not own — the same answer
+        // GetByIdAsync gives for a private list (see the "no existence leak"
+        // note there). A 403 here would let a caller OR the two status codes to
+        // learn that a private list exists at a given id.
+        if (list.OwnerId != requesterId && !isAdmin) throw new NotFoundAppException();
         return list;
     }
 

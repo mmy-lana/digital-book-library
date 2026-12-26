@@ -118,8 +118,9 @@ builder.Services.AddRateLimiter(options =>
     options.AddPolicy("auth", ctx => RateLimitPartition.GetFixedWindowLimiter(
         ctx.Connection.RemoteIpAddress?.ToString() ?? "anon",
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1) }));
+    // Per-user partition: see RateLimitKeys.ForUser (claims, then client IP).
     options.AddPolicy("review-writes", ctx => RateLimitPartition.GetFixedWindowLimiter(
-        (ctx.User.FindFirst("name_identifier")?.Value ?? ctx.Connection.RemoteIpAddress?.ToString() ?? "anon"),
+        RateLimitKeys.ForUser(ctx.User, ctx.Connection.RemoteIpAddress?.ToString()),
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 5, Window = TimeSpan.FromMinutes(1) }));
 });
 
@@ -157,8 +158,12 @@ using (var scope = app.Services.CreateScope())
 
 app.UseMiddleware<RequestLoggingMiddleware>();
 app.UseCors("Frontend");
-app.UseRateLimiter();
 app.UseAuthentication();
+// After authentication: the "review-writes" policy partitions on the
+// authenticated user, and ctx.User is anonymous until UseAuthentication has
+// run. Endpoint policies ([EnableRateLimiting]) resolve from the routing
+// metadata, which is available here.
+app.UseRateLimiter();
 app.UseAuthorization();
 app.MapControllers();
 

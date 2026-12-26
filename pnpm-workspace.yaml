@@ -1,11 +1,14 @@
 packages:
   - 'apps/*'
   - 'packages/*'
+# pnpm 11 gates dependency build scripts. These four are required by the Angular
+# toolchain (watcher, esbuild, lmdb, msgpackr-extract) and are approved here;
+# package.json still lists them under pnpm.onlyBuiltDependencies for pnpm 10.
 allowBuilds:
-  '@parcel/watcher': set this to true or false
-  esbuild: set this to true or false
-  lmdb: set this to true or false
-  msgpackr-extract: set this to true or false
+  '@parcel/watcher': true
+  esbuild: true
+  lmdb: true
+  msgpackr-extract: true
 onlyBuiltDependencies:
   - '@parcel/watcher'
   - esbuild
